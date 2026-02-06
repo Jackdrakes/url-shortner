@@ -1,0 +1,68 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id             Int      @id @default(autoincrement())
+  email          String   @unique
+  password       String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  
+  // Relations
+  links          Link[]
+  
+  @@map("users")
+}
+
+model Link {
+  id             Int      @id @default(autoincrement())
+  slug           String   @unique
+  userId         Int
+  status         String   @default("active") // active, paused
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  
+  // Relations
+  user           User     @relation(fields: [userId], references: [id])
+  destinations   Destination[]
+  clicks         Click[]
+  
+  @@map("links")
+}
+
+model Destination {
+  id             Int      @id @default(autoincrement())
+  linkId         Int
+  url            String
+  priority       Int      @default(0)
+  conditions     Json?    // Store routing conditions as JSON
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  
+  // Relations
+  link           Link     @relation(fields: [linkId], references: [id])
+  
+  @@map("destinations")
+}
+
+model Click {
+  id             Int      @id @default(autoincrement())
+  linkId         Int
+  country        String?
+  device         String?
+  referrer       String?
+  timestamp      DateTime @default(now())
+  
+  // Relations
+  link           Link     @relation(fields: [linkId], references: [id])
+  
+  @@map("clicks")
+}
